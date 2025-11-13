@@ -4,6 +4,7 @@ from ollama import Client
 import pytesseract
 from PIL import Image
 import io
+import os
 
 # ==========================================================
 # CONFIGURAZIONE FASTAPI
@@ -20,16 +21,17 @@ app.add_middleware(
 # ==========================================================
 # CONFIGURAZIONE OLLAMA CLOUD
 # ==========================================================
-OLLAMA_API_KEY = "f1447eda3f2f435bb853de505134478c.BdEhfUbr-YyhrMsSNumJqiHg"
-OLLAMA_MODEL = "gpt-oss:120b-cloud"
+API_KEY = os.environ.get("OLLAMA_API_KEY") #f1447eda3f2f435bb853de505134478c.BdEhfUbr-YyhrMsSNumJqiHg
+MODEL = os.environ.get("OLLAMA_MODEL")
 
 # Configura il percorso di Tesseract (modifica se necessario)
-pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+if os.name == "nt":
+    pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 
 # Client Ollama configurato correttamente
 client = Client(
     host="https://ollama.com",
-    headers={'Authorization': 'Bearer ' + OLLAMA_API_KEY}
+    headers={'Authorization': 'Bearer ' + API_KEY}
 )
 
 # ==========================================================
@@ -65,7 +67,7 @@ def analyze_message(message_text: str) -> str:
     try:
         # Chiamata al modello Ollama Cloud
         response = ''
-        for part in client.chat(OLLAMA_MODEL, messages=messages, stream=True):
+        for part in client.chat(MODEL, messages=messages, stream=True):
             response += part['message']['content']
 
         # Pulisci la risposta rimuovendo spazi extra
@@ -122,7 +124,7 @@ async def analyze_image_endpoint(file: UploadFile = File(...)):
 @app.get("/")
 def root():
     """Endpoint di test per verificare che l'API sia attiva"""
-    return {"status": "API attiva", "model": OLLAMA_MODEL}
+    return {"status": "API attiva", "model": MODEL}
 
 @app.get("/health")
 def health():
