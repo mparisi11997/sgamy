@@ -25,8 +25,8 @@ API_KEY = os.environ.get("OLLAMA_API_KEY") #f1447eda3f2f435bb853de505134478c.BdE
 MODEL = os.environ.get("OLLAMA_MODEL")
 
 # Configura il percorso di Tesseract (modifica se necessario)
-if os.name == "nt":
-    pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+#if os.name == "nt":
+#    pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
 
 # Client Ollama configurato correttamente
 client = Client(
