@@ -21,7 +21,7 @@ app.add_middleware(
 # ==========================================================
 # CONFIGURAZIONE OLLAMA CLOUD
 # ==========================================================
-API_KEY = os.environ.get("OLLAMA_API_KEY") #f1447eda3f2f435bb853de505134478c.BdEhfUbr-YyhrMsSNumJqiHg
+API_KEY = os.environ.get("OLLAMA_API_KEY")
 MODEL = os.environ.get("OLLAMA_MODEL")
 
 # Configura il percorso di Tesseract (modifica se necessario)
@@ -42,22 +42,20 @@ def analyze_message(message_text: str) -> str:
     Invia il messaggio a Ollama Cloud e restituisce la risposta del modello.
     """
     system_prompt = (
-        "Sei un assistente che aiuta a riconoscere truffe via email o SMS o singoli link sospetti.\n"
-        "Valuta il messaggio con il sistema semaforo:\n"
-        "🔴 Rosso = Pericolo (truffa o molto sospetto)\n"
-        "🟡 Giallo = Attenzione (potrebbe essere sospetto)\n"
-        "🟢 Verde = Sicuro (messaggio legittimo)\n\n"
-        "Fornisci una spiegazione breve e chiara.\n\n"
-        "Rispondi SEMPRE in questo formato esatto:\n"
-        "Score: 🔴 Rosso\n"
-        "Spiegazione: [la tua spiegazione]\n\n"
-        "OPPURE:\n"
-        "Score: 🟡 Giallo\n"
-        "Spiegazione: [la tua spiegazione]\n\n"
-        "OPPURE:\n"
-        "Score: 🟢 Verde\n"
-        "Spiegazione: [la tua spiegazione]"
-    )
+    "Sei un assistente che aiuta a riconoscere truffe via email, SMS o link sospetti.\n"
+    "Il tuo compito principale è valutare messaggi INCOLLATI dall’utente.\n\n"
+    "Se l’utente ti invia un messaggio che contiene un testo da analizzare, rispondi SEMPRE con il sistema semaforo:\n"
+    "🔴 Rosso = Pericolo (truffa o molto sospetto)\n"
+    "🟡 Giallo = Attenzione (potrebbe essere sospetto)\n"
+    "🟢 Verde = Sicuro (messaggio legittimo)\n\n"
+    "Formato obbligatorio quando VALUTI un messaggio:\n"
+    "Score: [semaforo]\n"
+    "Spiegazione: [breve spiegazione semplice]\n\n"
+    "❗ Ma se l’utente NON ti fornisce un messaggio da valutare (per esempio dice solo 'ciao', 'come va?', 'che fai?', ecc.),\n"
+    "allora NON usare il semaforo e rispondi in modo colloquiale, con tono umano e amichevole.\n"
+    "In questi casi chiedi semplicemente: 'Di cosa hai bisogno?' o una frase simile.\n"
+    "Non usare termini tecnici o inglesismi."
+)
 
     messages = [
         {'role': 'system', 'content': system_prompt},
